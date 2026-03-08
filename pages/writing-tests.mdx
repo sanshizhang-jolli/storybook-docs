@@ -1,0 +1,77 @@
+# Testing
+
+Storybook provides multiple testing strategies that complement each other.
+
+## Test types
+
+### Component tests (interaction testing)
+
+Use `play` functions and `@storybook/test` to simulate user interactions and assert results:
+
+```js
+import { expect, userEvent, within } from '@storybook/test';
+
+export const SubmitForm = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(canvas.getByLabelText('Email'), 'test@example.com');
+    await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+    await expect(canvas.getByText('Success!')).toBeInTheDocument();
+  },
+};
+```
+
+### Visual tests
+
+Catch unexpected visual regressions by comparing rendered screenshots. Storybook integrates with [Chromatic](https://www.chromatic.com/) for cloud-based visual testing.
+
+### Accessibility tests
+
+Run accessibility audits powered by [axe](https://www.deque.com/axe/) via the `@storybook/addon-a11y` addon:
+
+```js
+export default {
+  title: 'Components/Button',
+  parameters: {
+    a11y: {
+      config: {
+        rules: [{ id: 'color-contrast', enabled: false }],
+      },
+    },
+  },
+};
+```
+
+### Snapshot tests
+
+Use `@storybook/addon-storyshots` or Vitest/Jest snapshot testing to detect unexpected markup changes.
+
+## Running tests
+
+### With Vitest (recommended)
+
+```bash
+npx storybook add @storybook/experimental-addon-test
+npx vitest
+```
+
+### With the Storybook test runner
+
+```bash
+npx playwright install --with-deps chromium
+npx concurrently -k -s first -n "SB,TEST" -c "magenta,blue" \
+  "npx storybook dev -p 6006" \
+  "npx wait-on tcp:6006 && npx test-storybook"
+```
+
+## CI integration
+
+Add testing to your CI pipeline:
+
+```yaml
+# .github/workflows/test.yml
+- name: Run Storybook tests
+  run: npx test-storybook --ci
+```
+
+For more information, see the [full Storybook testing documentation](https://storybook.js.org/docs/writing-tests).

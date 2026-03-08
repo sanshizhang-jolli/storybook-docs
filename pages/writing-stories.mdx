@@ -1,0 +1,100 @@
+# Writing Stories
+
+A story captures the rendered state of a UI component. Developers write multiple stories per component that describe all the "interesting" states a component can support.
+
+## Component Story Format (CSF)
+
+Stories are defined using [Component Story Format](https://storybook.js.org/docs/api/csf) (CSF), an ES6 module-based standard.
+
+```js
+// Button.stories.js
+import { Button } from './Button';
+
+export default {
+  title: 'Components/Button',
+  component: Button,
+};
+
+export const Primary = {
+  args: { primary: true, label: 'Button' },
+};
+
+export const Secondary = {
+  args: { label: 'Button' },
+};
+```
+
+## Args
+
+Stories use `args` to define the inputs to a component:
+
+```js
+export const Large = {
+  args: { size: 'large', label: 'Button' },
+};
+```
+
+Args can be defined at the story, component, or global level and are composed together.
+
+## Decorators
+
+Decorators wrap stories in extra markup or context providers:
+
+```js
+export default {
+  title: 'Components/Button',
+  component: Button,
+  decorators: [
+    (Story) => (
+      <div style={{ margin: '3em' }}>
+        <Story />
+      </div>
+    ),
+  ],
+};
+```
+
+## Parameters
+
+Parameters are static metadata attached to stories:
+
+```js
+export default {
+  title: 'Components/Button',
+  parameters: {
+    backgrounds: {
+      default: 'dark',
+    },
+  },
+};
+```
+
+## Play Functions
+
+Play functions simulate user interactions after a story renders:
+
+```js
+import { userEvent, within } from '@storybook/test';
+
+export const FilledForm = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(canvas.getByTestId('email'), 'test@example.com');
+    await userEvent.type(canvas.getByTestId('password'), 'supersecret');
+    await userEvent.click(canvas.getByRole('button'));
+  },
+};
+```
+
+## File Structure
+
+Stories live alongside components:
+
+```
+components/
+├─ Button/
+│  ├─ Button.js
+│  ├─ Button.stories.js
+```
+
+For more information, see the [full Storybook documentation](https://storybook.js.org/docs/writing-stories).
